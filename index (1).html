@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shruti Satardekar — Combustion &amp; Propulsion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--panel:#0d121b;--line:#1d2636;--ink:#e8ecf3;--mute:#8a96a8;--ember:#ff7a2f;--cyan:#4cc9f0;--hot:#ffd166}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Space Grotesk",system-ui,-apple-system,sans-serif;background-image:radial-gradient(1100px 480px at 25% -10%,#14233a 0,transparent 62%);background-repeat:no-repeat}
+body.lock{overflow:hidden}
+.mono{font-family:"IBM Plex Mono",monospace}
+/* top nav */
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px clamp(12px,3vw,32px);background:#07090dd9;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#top .logo{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+#top nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+#top nav::-webkit-scrollbar{display:none}
+#top nav a{color:var(--mute);text-decoration:none;font:500 12.5px "IBM Plex Mono",monospace;padding:6px 10px;border-radius:999px;white-space:nowrap}
+#top nav a:hover,#top nav a.on{color:var(--ink);background:#151d2b}
+.btn{font:500 14px "Space Grotesk",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn:hover{border-color:#34425a}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:#1a0d04;font-weight:700}
+.btn.sm{padding:6px 12px;font-size:13px}
+/* sections */
+.sec{max-width:1180px;margin:0 auto;padding:72px clamp(16px,4vw,40px) 8px}
+.eyebrow{font:500 12px "IBM Plex Mono",monospace;color:var(--ember);letter-spacing:.08em}
+h2.sech{font-size:clamp(26px,4.4vw,42px);margin:6px 0 8px;letter-spacing:-.02em;line-height:1.1}
+.lead{color:#b9c2d1;max-width:720px;margin:0 0 26px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+/* hero */
+#intro{padding-top:30px}
+.hero-line{font-size:clamp(28px,5.4vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:6px 0 10px}
+.hero-line em{font-style:normal;color:var(--ember)}
+.hero-sub{color:#b9c2d1;font-size:clamp(15px,2vw,18px);max-width:680px;margin:0 0 14px}
+.status-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #2a3850;border-radius:999px;padding:6px 13px;font:400 12px "IBM Plex Mono",monospace;color:var(--mute);margin:0 0 18px}
+.status-pill i{width:8px;height:8px;border-radius:50%;background:#46d37a;box-shadow:0 0 0 0 #46d37a99;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px #46d37a00}100%{box-shadow:0 0 0 0 #46d37a00}}
+.stage{background:#0a0e15;border:1px solid var(--line);border-radius:18px;padding:12px 12px 16px}
+.cwrap{position:relative;width:100%}
+canvas{display:block;width:100%;border-radius:12px;cursor:pointer;touch-action:manipulation}
+#tip{position:absolute;pointer-events:none;background:#111827ee;border:1px solid #2c3a52;border-radius:10px;padding:8px 11px;max-width:230px;font-size:12.5px;line-height:1.4;opacity:0;transition:opacity .12s;z-index:3}
+#tip b{display:block;color:var(--cyan);font-size:13px;margin-bottom:2px}
+#tip i{display:block;color:var(--hot);font-style:normal;margin-top:4px;font-size:11.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:400 11.5px "IBM Plex Mono",monospace;color:var(--mute);margin:10px 4px 0}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}
+.controls{margin:14px 4px 0;display:grid;gap:14px}
+@media(min-width:760px){.controls{grid-template-columns:auto 1fr;align-items:end}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;justify-self:start}
+.seg button{font:500 13.5px "Space Grotesk",sans-serif;border:0;background:transparent;color:var(--mute);padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#1b2536;color:var(--ink)}
+.sliderrow .val{font:500 13px "IBM Plex Mono",monospace;color:var(--hot);margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--ember);height:28px}
+.ends{display:flex;justify-content:space-between;font:400 11.5px "IBM Plex Mono",monospace;color:var(--mute)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:10px 4px 0}.toolbar .legend{margin:0}
+.controls2{margin:14px 4px 0;display:grid;gap:14px}
+@media(min-width:760px){.controls2{grid-template-columns:1fr 1fr;column-gap:28px}}
+.reads.r4{grid-template-columns:1fr 1fr}
+@media(min-width:900px){.reads.r4{grid-template-columns:1fr 1.3fr .8fr 2fr}}
+.tile.warn{border-color:#8a5a1c}.model{margin:12px 4px 0;color:var(--mute);font-size:13px}.model summary{cursor:pointer;color:var(--cyan)}.model p{margin:8px 0}
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 4px 0}
+@media(min-width:760px){.reads{grid-template-columns:1fr 1fr 2fr}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile .k{font:400 11px "IBM Plex Mono",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.bar{height:6px;border-radius:3px;background:#1a2231;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--hot));transition:width .15s}
+.tile .n{font:700 20px "Space Grotesk",sans-serif;margin-top:2px}
+#status{grid-column:1/-1;font-size:14px}
+@media(min-width:760px){#status{grid-column:auto}}
+#status.ok{border-color:#5a3a1f}#status.off{border-color:#3a2330}
+#status b{color:var(--hot)}
+.hint{color:var(--mute);font-size:12.5px;margin:12px 4px 0}
+.cue{display:flex;justify-content:center;margin:22px 0 0;color:var(--mute);font:400 12px "IBM Plex Mono",monospace;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+/* about / dashboard */
+.dash{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.dash{grid-template-columns:1.2fr 1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.box h3{margin:0 0 10px;font:500 11.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:620px){.metrics{grid-template-columns:repeat(3,1fr)}}
+.metric{background:#0a0f17;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.metric b{display:block;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.02em;color:var(--ember);line-height:1.1}
+.metric span{font-size:12.5px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips span{background:#131b29;border:1px solid #223048;border-radius:999px;padding:4px 11px;font-size:13px}
+.skillgrp{margin-bottom:12px}.skillgrp:last-child{margin-bottom:0}
+.skillgrp h4{margin:0 0 6px;font-size:13px;color:#cdd4e0}
+/* timeline */
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--ember),#233048)}
+.tl li{position:relative;padding:0 0 18px 38px}
+.tl li:before{content:"";position:absolute;left:4px;top:18px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--ember)}
+.tcard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;cursor:pointer;transition:border-color .15s,transform .15s}
+.tcard:hover{border-color:var(--ember);transform:translateX(4px)}
+.tcard .when{font:500 12px "IBM Plex Mono",monospace;color:var(--hot)}
+.tcard .ttl{font-weight:700;font-size:17px;margin:2px 0}
+.tcard .org{color:var(--mute);font-size:13.5px}
+.tcard .sub{font-size:14px;margin-top:6px;color:#cdd4e0}
+.tcard .go{font:400 12px "IBM Plex Mono",monospace;color:var(--cyan);margin-top:8px}
+/* project cards */
+.pgrid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.pgrid.big{grid-template-columns:repeat(2,1fr)}.pgrid.small{grid-template-columns:repeat(2,1fr)}}
+.pcard{display:flex;flex-direction:column;gap:10px;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:border-color .15s,transform .15s}
+.pcard:hover{border-color:var(--ember);transform:translateY(-4px)}
+.pcard .num{font:500 12px "IBM Plex Mono",monospace;color:var(--ember)}
+.pcard .st{font:400 11.5px "IBM Plex Mono",monospace;color:var(--mute)}
+.pcard h3{margin:0;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.pcard .tags{font:400 11px "IBM Plex Mono",monospace;color:var(--cyan);letter-spacing:.04em}
+.pcard .go{margin-top:auto;font:400 12px "IBM Plex Mono",monospace;color:var(--hot)}
+.pcard.sm{padding:14px}.pcard.sm h3{font-size:17px}
+.subhead{font:500 11.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:26px 0 10px}
+/* image slots */
+.slot{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:var(--r,16/9);border:1px dashed #34425a;border-radius:12px;background:repeating-linear-gradient(135deg,#0c121c 0 12px,#0e1522 12px 24px);color:var(--mute);font:400 12px "IBM Plex Mono",monospace;padding:10px;overflow:hidden}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.slot small{display:block;color:#5e6b80;margin-top:4px}
+.slot.has{border:1px solid var(--line);background:#101722;cursor:zoom-in}
+.slot .cap{position:absolute;left:0;right:0;bottom:0;text-align:left;background:linear-gradient(transparent,#000d);color:#e8ecf3;font:400 11.5px "IBM Plex Mono",monospace;padding:20px 10px 8px;pointer-events:none}
+.figs{display:grid;gap:12px;margin-top:14px}
+@media(min-width:700px){.figs.two{grid-template-columns:1fr 1fr}}
+#lb{position:fixed;inset:0;z-index:80;background:#000000ee;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;gap:10px}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:86vh;object-fit:contain;border-radius:8px;background:#fff}
+#lb p{margin:0;color:#cdd4e0;font:400 12.5px "IBM Plex Mono",monospace;text-align:center}
+/* results lab */
+.lab{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.lab{grid-template-columns:1fr 1fr}}
+.lab .box{display:flex;flex-direction:column;gap:12px}
+.lab .box h3{margin:0}
+.lab .box p.d{margin:0;color:#b9c2d1;font-size:13.5px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:500 12.5px "IBM Plex Mono",monospace;border:1px solid var(--line);background:transparent;color:var(--mute);padding:6px 11px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#1b2536;color:var(--ink);border-color:#34425a}
+.chart{border:1px solid var(--line);border-radius:12px;background:#0a0f17;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font:400 12px "IBM Plex Mono",monospace;padding:14px}
+.chart svg{width:100%;height:auto}
+.cmp{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;user-select:none}
+.cmp .slot{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.cmp .top{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.cmp .line{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;background:var(--ember);pointer-events:none}
+.cmp .line:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ember);color:#1a0d04;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .lb{position:absolute;bottom:8px;font:500 11px "IBM Plex Mono",monospace;background:#07090dcc;padding:3px 8px;border-radius:6px;z-index:2;pointer-events:none}
+/* publications */
+.shelf{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.shelf{grid-template-columns:1.4fr 1fr 1fr}}
+.pub{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.pub.feat{border-color:#5a3a1f;background:linear-gradient(180deg,#17120e,var(--panel))}
+.pub .yr{font:500 12px "IBM Plex Mono",monospace;color:var(--hot)}
+.pub h3{margin:0;font-size:16.5px;line-height:1.3}
+.pub.feat h3{font-size:19px}
+.pub .j{color:var(--mute);font-size:13px}
+.pub .role{display:inline-block;font:500 11px "IBM Plex Mono",monospace;border:1px solid #2a3850;border-radius:999px;padding:2px 9px;color:var(--cyan);align-self:flex-start}
+.pub details{font-size:13.5px;color:#cdd4e0}
+.pub summary{cursor:pointer;color:var(--mute);font:400 12px "IBM Plex Mono",monospace}
+.pub .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+/* beyond */
+.beyond{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.beyond{grid-template-columns:1fr 1fr}}
+.beyond ul{margin:6px 0 0;padding-left:18px;color:#cdd4e0;font-size:14px}
+.beyond .item{margin-bottom:14px}.beyond .item b{display:block}
+.beyond .item span{color:var(--mute);font-size:13px}
+/* contact */
+.contact{text-align:center;padding:30px 20px;background:linear-gradient(180deg,#101826,var(--panel));border:1px solid var(--line);border-radius:22px}
+.contact h2{margin:0 0 6px;font-size:clamp(26px,4vw,38px)}
+.contact .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+footer{max-width:1180px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 40px;color:var(--mute);font:400 12px "IBM Plex Mono",monospace}
+/* overlay */
+#ov{position:fixed;inset:0;z-index:50;background:#05070bcc;backdrop-filter:blur(8px);display:none;overflow-y:auto;overscroll-behavior:contain}
+#ov.open{display:block}
+.ovp{position:relative;max-width:980px;margin:min(5vh,40px) auto;background:#0b1018;border:1px solid #2a3850;border-radius:22px;padding:clamp(18px,3vw,34px);animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.ovx{position:sticky;top:0;float:right;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid #34425a;background:#111827;color:var(--ink);font-size:18px;cursor:pointer}
+.ovp h2{margin:4px 0 4px;font-size:clamp(24px,4vw,36px);letter-spacing:-.02em;line-height:1.1}
+.ovp .meta{color:var(--mute);margin-bottom:16px}
+.ovp h3{font:500 11.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:22px 0 8px}
+.ovp ul{margin:0;padding-left:20px;color:#d3dae6}.ovp ul li{margin:4px 0}
+.ovp a{color:var(--cyan)}
+.gal{position:relative}
+.gal .nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font:400 12px "IBM Plex Mono",monospace;color:var(--mute)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
+.steps button{font:500 12.5px "IBM Plex Mono",monospace;border:1px solid var(--line);background:transparent;color:var(--mute);padding:7px 12px;border-radius:999px;cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--ember);border-color:var(--ember);color:#1a0d04}
+.stepbody{min-height:220px}
+.stepbody p{color:#d3dae6;margin:6px 0 12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b2536;border:1px solid #34425a;border-radius:10px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="top">
+  <span class="logo">S. Satardekar</span>
+  <nav id="nav">
+    <a href="#intro">Intro</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#research">Research</a><a href="#results">Results lab</a><a href="#publications">Publications</a><a href="#beyond">Beyond</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="btn primary sm" id="cvbtn" href="Shruti-Satardekar-CV.pdf" target="_blank" rel="noopener" download="Shruti Satardekar CV.pdf">CV</a>
+</div>
+
+<section class="sec" id="intro">
+  <div class="eyebrow">01 · INTRODUCTION</div>
+  <h1 class="hero-line">Exploring propulsion through <em>combustion</em>, simulation and engineering.</h1>
+  <p class="hero-sub"><b>Shruti Satardekar</b> · Aerospace engineer, combustion &amp; propulsion modelling.</p>
+  <div class="status-pill"><i></i>Now: research assistant at IIT Bombay · N₂O catalytic decomposition</div>
+  <div class="stage">
+    <div class="cwrap" id="wrap">
+      <canvas id="c" role="img" aria-label="Animated scramjet combustor on the standard DLR geometry showing air, fuel, combustion and thrust"></canvas>
+      <div id="tip"></div>
+    </div>
+    <div class="toolbar">
+      <div class="legend"><span style="--c:#78d7ff">air</span><span style="--c:#ffaa3c">fuel</span><span style="--c:#ff6a2a">hot, burning gas</span></div>
+      <div class="seg" role="group" aria-label="Fuel"><button type="button" data-fuel="ch4" aria-pressed="true">CH₄ + H₂</button><button type="button" data-fuel="c2h4" aria-pressed="false">C₂H₄ + H₂</button></div>
+    </div>
+    <div class="controls2">
+      <div class="sliderrow"><div class="val" id="vh2"></div><input type="range" id="sh2" min="0" max="50" step="1" value="25" aria-label="Hydrogen share of the fuel"><div class="ends"><span>0% H₂ (pure hydrocarbon)</span><span>50% H₂</span></div></div>
+      <div class="sliderrow"><div class="val" id="vphi"></div><input type="range" id="sphi" min="0.02" max="0.30" step="0.01" value="0.10" aria-label="Fuel to air ratio"><div class="ends"><span>Lean (less fuel)</span><span>More fuel</span></div></div>
+    </div>
+    <div class="reads r4">
+      <div class="tile"><div class="k">Combustion efficiency</div><div class="n" id="eff">0%</div><div class="bar"><i id="effbar"></i></div></div>
+      <div class="tile"><div class="k">Net thrust (per metre of duct width)</div><div class="n" id="thr">0</div><div class="bar"><i id="thrbar"></i></div></div>
+      <div class="tile"><div class="k">Specific impulse</div><div class="n" id="isp">–</div></div>
+      <div class="tile" id="status" aria-live="polite"></div>
+    </div>
+    <p class="hint">The duct is the standard DLR geometry from my CST paper (Mach 2 air, 12° strut, 3° diverging wall). Hover the parts; tap the combustor to open the research. <b>Not a CFD result:</b> the colours and thrust come from a quick quasi-1D model, anchored to the paper's peak efficiencies.</p>
+    <details class="model"><summary>How the model works, and what is assumed</summary>
+      <p><b>Flow:</b> quasi-1D, supersonic, with area change and heat addition: dM²/M² = [−2(1+½(γ−1)M²)/(1−M²)] dA/A + [(1+γM²)(1+½(γ−1)M²)/(1−M²)] dT₀/T₀, integrated along the 300 mm duct. A(x) is the real DLR area including the strut.</p>
+      <p><b>Heat:</b> q = η · min(φ,1) · (F/A)ₛₜ · LHV, released along the duct from the ignition point. Blend heating value and stoichiometric ratio come from the H₂ mole fraction. Thrust: F = ṁₑuₑ + (pₑ − p∞)Aₑ − ṁₐu∞ − ṁ_f u_f.</p>
+      <p><b>Taken from the paper:</b> geometry, fuels, CH₄ peak efficiency 58%, C₂H₄ above 75%. <b>Assumed:</b> inlet Mach 2, 340 K, 1 bar; 6% total-pressure loss at the strut; fuel injected sonic at 250 K; CH₄ efficiency rising from 0 at 0% H₂ to 58% at 45%, C₂H₄ held at 78%; flame position and width. These will be replaced by the paper's own tables.</p>
+    </details>
+  </div>
+  <div class="cue">scroll to explore ↓</div>
+</section>
+
+<section class="sec" id="about">
+  <div class="reveal">
+    <div class="eyebrow">02 · ABOUT</div>
+    <h2 class="sech">The engineer behind the work</h2>
+    <p class="lead" id="profile"></p>
+  </div>
+  <div class="dash reveal">
+    <div>
+      <div class="box"><h3>Research focus</h3><div class="chips" id="interests"></div>
+        <div class="metrics" id="metrics"></div></div>
+    </div>
+    <div class="box"><h3>Toolkit</h3><div id="skills"></div></div>
+  </div>
+  <div class="box reveal" style="margin-top:14px"><h3>Education</h3><b>B.Tech, Aerospace Engineering</b> · MIT ADT University, Pune · 2022 – 2026 · CGPA 7.97 / 10
+    <div style="color:var(--mute);font-size:13.5px;margin-top:4px">Combustion, CFD, Thermodynamics, Finite Element Methods, Solid Mechanics, Structural Analysis, Machine Design</div></div>
+</section>
+
+<section class="sec" id="experience">
+  <div class="reveal">
+    <div class="eyebrow">03 · EXPERIENCE</div>
+    <h2 class="sech">Engineering journey</h2>
+    <p class="lead">Click a role to open what it involved, what I was responsible for, the tools I used and a gallery.</p>
+  </div>
+  <ol class="tl reveal" id="timeline"></ol>
+</section>
+
+<section class="sec" id="research">
+  <div class="reveal">
+    <div class="eyebrow">04 · RESEARCH</div>
+    <h2 class="sech">Featured projects</h2>
+    <p class="lead">Each project opens as a small research paper: problem, model, simulation, results and interpretation.</p>
+  </div>
+  <div class="pgrid big reveal" id="pbig"></div>
+  <div class="subhead reveal">More work</div>
+  <div class="pgrid small reveal" id="psmall"></div>
+</section>
+
+<section class="sec" id="results">
+  <div class="reveal">
+    <div class="eyebrow">05 · RESULTS LAB</div>
+    <h2 class="sech">Explore my simulations</h2>
+    <p class="lead">Interactive views that run on my own data and images. Anything marked as a slot is waiting for the real file; no numbers are invented.</p>
+  </div>
+  <div class="lab reveal" id="lab"></div>
+</section>
+
+<section class="sec" id="publications">
+  <div class="reveal">
+    <div class="eyebrow">06 · PUBLICATIONS</div>
+    <h2 class="sech">Research contributions</h2>
+    <p class="lead">Journal papers, conference papers and what is in preparation.</p>
+  </div>
+  <div class="shelf reveal" id="shelf"></div>
+</section>
+
+<section class="sec" id="beyond">
+  <div class="reveal">
+    <div class="eyebrow">07 · BEYOND ENGINEERING</div>
+    <h2 class="sech">Leadership and rocketry</h2>
+    <p class="lead">Hands-on projects, teams and the things I organised.</p>
+  </div>
+  <div class="beyond reveal" id="beyondgrid"></div>
+  <div class="reveal" style="margin-top:34px"><div class="eyebrow">THE JOURNEY</div><h3 style="margin:6px 0 14px;font-size:24px">Conferences, workshops and training</h3></div>
+  <div class="beyond reveal" id="confgrid"></div>
+</section>
+
+<section class="sec" id="contact">
+  <div class="contact reveal">
+    <div class="eyebrow">08 · CONTACT</div>
+    <h2>Let's connect</h2>
+    <div style="color:#b9c2d1">Looking for a master's or PhD position in combustion and propulsion.</div>
+    <div class="row">
+      <button class="btn" id="copymail" type="button">satardekar.shruti9@gmail.com · copy</button>
+      <a class="btn" href="https://linkedin.com/in/shruti-satardekar" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn primary" id="cvbtn2" href="Shruti-Satardekar-CV.pdf" target="_blank" rel="noopener" download="Shruti Satardekar CV.pdf">Download CV (PDF)</a>
+    </div>
+  </div>
+</section>
+<footer>© Shruti Satardekar · simplified illustrative engine animation, not CFD output.</footer>
+
+<div id="ov" role="dialog" aria-modal="true"><div class="ovp" id="ovp"></div></div>
+<div id="lb" role="dialog" aria-label="Enlarged image"><img id="lbimg" alt=""><p id="lbcap"></p></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ DATA (from CV; images/data to be added) ============ */
+/* key -> image path; a slot shows a placeholder until its key has an image */
+const IMAGES={
+ "me":"poster.jpg","poster":"poster.jpg","icfamead":"icfamead.jpg","webinar":"webinar.jpg","geu-cert":"geu-cert.jpg",
+ "lpsc-hero":"seal-bcs.jpg","lpsc-1":"seal-stress.jpg","lpsc-2":"seal-def.jpg","lpsc-3":"seal-press.jpg","lpsc-4":"seal-status.jpg",
+ "geu-hero":"poster.jpg","geu-1":"cavity-streamlines.jpg","geu-2":"icfamead.jpg","geu-3":"geu-cert.jpg",
+ "seal-mesh":"seal-bcs.jpg","seal-stress":"seal-stress.jpg","seal-def":"seal-def.jpg","seal-press":"seal-press.jpg",
+ "fuel-cover":"four-cover.jpg","n2o-cover":"n2o-cover.jpg","film-cover":"film-cover.jpg","pub-cavity":"cavity-journal.jpg","pub-conf":"scr-valid.jpg",
+ "seals-cover":"seal-bcs.jpg","cavity-cover":"poster.jpg","cavity-contour":"cavity-streamlines.jpg","four-cover":"four-cover.jpg","pub-four":"kin-cmp1.jpg",
+ "kin-valid":"kin-valid.jpg","kin-flame":"kin-flame.jpg","kin-path":"kin-path.jpg","kin-sens":"kin-sens.jpg","kin-cmp":"kin-cmp.jpg","kin-temp":"kin-temp.jpg",
+ "kin-blend1":"kin-blend1.jpg","kin-blend10":"kin-blend10.jpg","kin-cmp1":"kin-cmp1.jpg",
+ "pub-cst":"pub-cst.jpg","fuel-geom":"dlr-geom.jpg","fuel-contour":"fuel-contours.jpg","fea-a":"seal-stress.jpg","fea-b":"seal2-stress.jpg",
+ "kin-ch4-10":"kin-ch4-10.jpg","kin-ch4-1":"kin-ch4-1.jpg","kin-c2h4-10":"kin-c2h4-10.jpg","kin-c2h4-1":"kin-c2h4-1.jpg","kin-lfs-ch4":"kin-lfs-ch4.jpg","kin-lfs-c2h4":"kin-lfs-c2h4.jpg","scr-valid":"scr-valid.jpg",
+ "cfd-temperature":"cfd-temperature.jpg","cfd-density":"cfd-density.jpg","cfd-h2":"cfd-h2.jpg","cfd-mach":"cfd-mach.jpg","cfd-o2":"cfd-o2.jpg","cfd-h2o":"cfd-h2o.jpg","cfd-hrr":"cfd-hrr.jpg","cfd-oh":"cfd-oh.jpg","cfd-pressure":"cfd-pressure.jpg","cfd-ignition":"cfd-ignition.jpg","cfd-valid":"cfd-valid.jpg","cfd-outlet":"cfd-outlet.jpg","cfd-centre":"cfd-centre.jpg",
+ "h2ws-group":"h2ws-group.jpg","persona-ws":"persona-ws.jpg","cert-icfamead-cavity":"cert-icfamead-cavity.jpg","cert-icfamead-mpd":"cert-icfamead-mpd.jpg","cert-h2ws":"cert-h2ws.jpg","cert-igt24":"cert-igt24.jpg","cert-igt23":"cert-igt23.jpg"
+};
+["ch4","c2h4","nh3","jeta"].forEach(f=>[1,10].forEach(p=>{IMAGES["fuel-"+f+"-"+p]="fuel-"+f+"-"+p+".jpg"}));
+const EMAIL="satardekar.shruti9@gmail.com";
+const PROFILE="Aerospace engineer specialising in combustion and propulsion modelling, with a strong mathematical foundation and a focus on how fuel chemistry governs ignition in high-speed engines. Experienced in chemical kinetics and reacting-flow simulation (Chemkin, ANSYS Fluent, Python), validating models against published experimental data. Looking for a master's or PhD position in combustion and propulsion, with an interest in both rocket and air-breathing engines.";
+const INTERESTS=["Combustion modelling","Chemical kinetics","Supersonic combustion","Reacting-flow CFD","Rocket & air-breathing propulsion","Film cooling"];
+const METRICS=[["75%+","C₂H₄ blend combustion efficiency at low H₂"],["58%","peak efficiency of CH₄ blends"],["4","fuels blended with H₂ in a kinetics study"],["4","research & industry roles"]];
+const SKILLS=[
+ ["Combustion & CFD",["ANSYS Fluent","Chemkin","Ignition & kinetics analysis","Supersonic combustion","Film cooling"]],
+ ["Structural & CAD",["ANSYS Mechanical","SolidWorks","Creo Parametric","Fusion 360","AutoCAD"]],
+ ["Programming",["Python (Google Colab)","Cantera","MATLAB (working knowledge)"]],
+ ["Certifications",["APS Certificate","IELTS Academic 7.0","Webinar: The next-generation rocket propulsion system (The Astronautic Institute, Feb 2024)","CFD for aerospace propulsion and combustion, 30 hours (Spitze Aerospace, Jul 2024)","Hydrogen Fuel Technologies and Future Trends workshop (Alliance University with IISc, Sep 2025)"]],
+ ["Languages",["English (fluent)","Hindi (fluent)","Marathi (fluent)","German (basic, learning)"]]];
+const ROLES=[
+ {id:"iitb",when:"2026 – present",title:"Research Assistant",org:"IIT Bombay · Supervisor: Nagendra Kumar",sub:"N₂O catalytic decomposition",
+  about:"Research on catalytic N₂O decomposition in a packed-bed reactor.",
+  resp:["Aim: a cost-effective non-noble-metal catalyst for pure N₂O decomposition, with a kinetic rate expression, pellet size and operating conditions chosen for activity, internal diffusion and thermal stability","Developing a model of catalytic N₂O decomposition in a packed-bed reactor: kinetic rate expression, species balances, gas/solid energy balances, bed hydrodynamics and pressure drop","Validating the model against published experimental data by reproducing literature figures in Python, comparing the model, experimental points and the paper's own model","Screening non-noble-metal catalysts on cost and availability of published data for validation"],
+  tools:["Python","Google Colab"],project:"n2o"},
+ {id:"lpsc",when:"Jan – Jun 2026",title:"Project Trainee, Cryogenic Engines Department",org:"ISRO Liquid Propulsion Systems Centre (LPSC), Valiamala",sub:"Cryogenic engine components and structural analysis",
+  about:"Structural analysis of sealing components used in cryogenic propulsion pipelines and stage interfaces.",
+  resp:["Performed 2D and 3D structural analysis of sealing components using ANSYS Mechanical","Evaluated stress, deformation and structural integrity under cryogenic temperature, pressure loads and assembly constraints, including contact behaviour and load transfer","Used engineering calculations to guide geometry selection and design validation; supported assembly work with attention to tolerances and reliability"],
+  tools:["ANSYS Mechanical"],project:"seals",
+  hero:["lpsc-hero","ANSYS Mechanical model of the sealing assembly: cut-away with boundary conditions"],
+  gal:[["lpsc-1","Von-Mises stress on the seal ring"],["lpsc-2","Total deformation of the assembly"],["lpsc-3","Contact pressure on the sealing surface"],["lpsc-4","Contact status: sticking, sliding, near, far"]]},
+ {id:"geu",when:"Jun – Jul 2024",title:"CFD Research Intern",org:"Graphic Era University",sub:"Internal-flow CFD",
+  about:"CFD research internship on internal flows.",
+  resp:["Ran ANSYS Fluent simulations of internal flows","Analysed velocity and temperature fields, with attention to modelling assumptions and interpretation of results"],tools:["ANSYS Fluent"],project:"cavity",
+  heroRatio:"4/3",hero:["geu-hero","Presenting the lid-driven cavity CFD poster"],
+  gal:[["geu-1","Velocity streamlines for four rib placements in the lid-driven cavity (ANSYS Fluent)"],["geu-2","Presenting at ICFAMEAD-2024, Symbiosis Institute of Technology, Pune"],["geu-3","Internship certificate: Computational Aerodynamics, 1 Jun – 15 Jul 2024"]]},
+ {id:"tw",when:"Feb – Sep 2023 and Nov 2023 – Feb 2024",title:"Propulsion Systems Intern (Project One)",org:"Thrustworks Dynetics Pvt. Ltd., Pune",sub:"Propulsion subsystem design reviews",
+  about:"Two internships on Project One, a rocket propulsion system development effort.",
+  resp:["Contributed to System Requirements Review (SRR) and Preliminary Design Review (PDR) documentation for propulsion subsystems","Took part in conceptual design discussions, ignition system work and engineering trade studies; prepared reports and technical documentation","Made photorealistic renders of engine components in Blender","Ran the company social media: a content calendar, posts, performance metrics and community interaction"],tools:["Blender"]}];
+const PROJECTS=[
+ {id:"fuel",big:true,num:"PROJECT 01",status:"Major project",title:"Hydrogen-enriched fuel blends for scramjets",tags:"COMBUSTION · CFD · CHEMICAL KINETICS",
+  explore:["Why blend: methane and ethylene are hard to ignite, hydrogen is hard to store","CFD of the strut-based DLR scramjet combustor (CH₄ and C₂H₄ with H₂)","Mesh independence and validation against published CFD and experiments","Ignition delay, laminar flame speed and reaction sensitivity from detailed kinetics","The same kinetics study extended to four fuels: CH₄, C₂H₄, NH₃ and Jet-A","Which fuel responds most to hydrogen"],
+  nb:{problem:{t:"Every fuel has limits. Methane and ethylene are hard to ignite; hydrogen ignites readily but is difficult to store and has low density. Can blending hydrogen into a fuel cover each one's gap? Will the blend ignite, how strongly, and which fuel responds most to hydrogen?"},
+   model:{b:["CFD: 2D RANS with finite-rate chemistry in a strut-based scramjet combustor (standard DLR geometry), CH₄ and C₂H₄ with H₂ from 5 to 45% mole fraction","Kinetics: detailed-chemistry ignition delay, laminar flame speed, reaction sensitivity and reaction paths in Chemkin and Cantera","Four fuels blended with hydrogen (CH₄, C₂H₄, NH₃, Jet-A) from 0.95/0.05 to 0.55/0.45 fuel/H₂, at 1 and 10 atm, plus constant-pressure PSR blow-out maps"]},
+   sim:{t:"Fluent for the combustor, Chemkin and Cantera for the kinetics. The CFD setup was checked for mesh independence and validated against published CFD and experiments; the kinetics were checked against published ignition-delay data.",s:[["fuel-geom","Standard DLR strut-based combustor geometry (dimensions in mm)"],["scr-valid","Mesh independence: wall pressure along the combustor on four meshes, against published experiments"],["cfd-valid","Fluent validation: present CFD against Dharavath et al. (2011) and Waidmann et al. (1995)"],["kin-valid","Chemkin validation: CH₄ ignition delay against published experiments"]]},
+   results:{b:["C₂H₄ blends exceed 75% combustion efficiency at low H₂ fractions","CH₄ blends need higher H₂ for reliable ignition (peak efficiency 58%)","Ignition delay against H₂ fraction for each of the four fuels at 1 and 10 atm (open the Results lab to browse them)","Cross-fuel comparison of ignition delay and adiabatic flame temperature"],s:[["fuel-contour","Static-temperature contours from the ANSYS Fluent simulations"],["kin-cmp","Four fuels at 10 atm: ignition delay against 1000/T, blends at 0.55/0.45"],["kin-temp","Adiabatic flame temperature against equivalence ratio, four fuels"]]},
+   interp:{t:"Fuel chemistry, not only geometry, decides whether the flame holds. The kinetics study extends the same question from two fuels to four."}}},
+ {id:"n2o",big:true,num:"PROJECT 02",status:"Ongoing research · IIT Bombay",title:"N₂O catalytic decomposition",tags:"REACTION KINETICS · REACTOR MODELLING · HEAT TRANSFER",
+  explore:["Aim: a cost-effective non-noble-metal catalyst for pure N₂O decomposition","Kinetic rate expression and its parameters","Pellet size and operating conditions: activity, internal diffusion, thermal stability","Species balances and conversion along the reactor","Packed-bed pressure drop","Gas and solid energy balances, temperature rise and hot spots","Validation against published experiments, one paper at a time"],
+  nb:{problem:{t:"Build a model of catalytic N₂O decomposition in a packed-bed reactor, using a cost-effective non-noble-metal catalyst, and test it against published experimental data before building further."},
+   model:{b:["Kinetic rate expression and parameters","Pellet size and operating conditions: activity, internal diffusion and thermal stability","Species balances for N₂O, N₂ and O₂ along the reactor","Packed-bed hydrodynamics and axial pressure drop","Gas and solid energy balances: temperature rise and hot spots","Gas–pellet heat transfer and thermal lag"]},
+   sim:{t:"The model is written in Python and run in Google Colab, with no guessed values: the reference data are digitised from the published plots."},
+   results:{b:["Validation comes first: each check reproduces one figure from one selected paper, showing this model, the experimental points and the paper's own model line","Catalyst choice weighs cost against how much published data exists to validate against","Work in progress: validation plots will be added here as they are finished"]},
+   interp:{t:"Ongoing research under Nagendra Kumar at IIT Bombay. Results and conclusions will appear here as the work is finalised."}}},
+ {id:"seals",big:true,num:"PROJECT 03",status:"ISRO LPSC traineeship",title:"Cryogenic propulsion components",tags:"STRUCTURAL ANALYSIS · FEA · CRYOGENIC PROPULSION",
+  explore:["ANSYS Mechanical model and boundary conditions","Stress and deformation contours","Contact pressure and contact status","Two analysis cases compared side by side in the Results lab"],
+  nb:{problem:{t:"Check that sealing components for cryogenic propulsion pipelines and stage interfaces keep their structural integrity under cryogenic loading."},
+   model:{b:["2D and 3D structural analysis in ANSYS Mechanical","Linear static, contact, preload and assembly","Cryogenic temperature, pressure loads and assembly constraints"]},
+   sim:{t:"Contact behaviour and load transfer evaluated across the sealing interface.",s:[["seal-mesh","ANSYS Mechanical model: cut-away with boundary conditions"]]},
+   results:{b:["Stress, deformation and structural integrity evaluated for the sealing components","Two seal materials analysed and compared: ICSS-301 and 1210-PH","Hand calculation: pressure capacity and tightening torque from cantilever-leg beam theory (design preload 1.3 × pressure force, factor of safety near 1 at the limit)","ICSS-301 limit about 3.4 MPa at about 40 N·m; Inconel 718 limit about 3.9 MPa at about 46 N·m","ANSYS equivalent stress: ICSS-301 with AISI 321, 703 MPa at 2.93 kN (36.4 bar); Inconel 718 with 12-10PH, 1042 MPa at 4.35 kN (54.0 bar)","Engineering calculations guided geometry selection and design validation"],s:[["seal-stress","Von-Mises stress on the seal ring"],["seal-def","Total deformation of the assembly"],["seal-press","Contact pressure on the sealing surface"]]},
+   interp:{t:"Also supported assembly work, with attention to tolerances and reliability."}}},
+ {id:"film",big:true,num:"PROJECT 04",status:"Mini project",title:"Liquid film cooling in a rocket combustion chamber",tags:"THERMAL PROTECTION",
+  body:"Compared the cooling effectiveness of different geometric configurations with CFD, analysing wall temperature reduction and heat-flux trends for thermal protection.",slotKey:["film-contour","Wall temperature contours"]},
+ {id:"cavity",num:"ALSO",status:"CFD study",title:"Lid-driven cavity flow with ribbed walls",tags:"CFD · REYNOLDS NUMBER STUDY",
+  body:"CFD simulations of lid-driven cavity flow with ribbed walls over a range of Reynolds numbers.",slotKey:["cavity-contour","Velocity streamlines for four rib placements in the lid-driven cavity, ANSYS Fluent"]}];
+const PUBS=[
+ {feat:true,yr:"2026",role:"First author",title:"Effects of H₂ Enrichment on CH₄ and C₂H₄ Combustion in a Strut-Based Scramjet Combustor",j:"Combustion Science and Technology (Taylor & Francis)",auth:"S. Satardekar, S. Sawant, D. K. Bajaj, R. Kore",note:"C₂H₄ blends exceed 75% combustion efficiency at low H₂ fractions; CH₄ blends need more H₂ (peak 58%). In collaboration with the Combustion Chemistry Centre, University of Galway.",link:"https://doi.org/10.1080/00102202.2026.2720220",fig:["pub-cst","Graphical abstract of the paper"]},
+ {yr:"2026",role:"Co-author",title:"CFD Simulations of Lid-Driven Cavity Flow with Ribbed Walls for Various Reynolds Number",j:"Journal of Aeronautics, Astronautics and Aviation, Series A, 58(4), 521–537",auth:"S. Ghamat, T. Salvi, S. Satardekar, M. Sarwar, D. Sahoo, D. K. Bajaj",note:"",link:"https://doi.org/10.6125/JoAAA.202604_58(4).07",fig:["pub-cavity","Vorticity streamlines in the ribbed lid-driven cavity at Re = 7000"]},
+ {yr:"2026 · in print",role:"First author",title:"Comparative Numerical Investigation of Supersonic Combustion Characteristics of CH₄–H₂ and H₂–C₂H₄ Fuel Blends",j:"IC-FAMMT-2026 (conference proceedings)",auth:"S. Satardekar, S. Sawant, R. Ekshinge, D. K. Bajaj, R. Kore",note:"",fig:["pub-conf","Key figure"]},
+ {yr:"2024",role:"Presenting author",title:"CFD Simulations of Lid-Driven Cavity Flow with Rib Placement at Various Locations for Constant Reynolds Number",j:"ICFAMEAD-2024, Symbiosis Institute of Technology, Pune (conference)",auth:"S. Satardekar et al.",note:""},
+ {yr:"2024",role:"Presenting author",title:"Review of Magnetoplasmadynamic Thruster Technology",j:"ICFAMEAD-2024, Symbiosis Institute of Technology, Pune (conference)",auth:"S. Satardekar et al.",note:""},
+ {yr:"In preparation",role:"First author",title:"Journal manuscript on combustion of four fuels",j:"Manuscript in preparation",auth:"S. Satardekar et al.",note:"",fig:["pub-four","Four-fuel comparison at 1 atm (ignition delay)"]}];
+const BEYOND=[
+ {t:"Rocketry Head",o:"LFAC Aerospace Club, MIT ADT University",b:["Led a team in designing and fabricating model rockets","Mentored junior members in engineering fundamentals and simulation tools"]},
+ {t:"Organizer, Persona Fest",o:"MIT ADT University",b:["One of only two organizers of the college fest","Ran a composite-materials event: a mini workshop teaching mixtures, resin and matrix","Organized and ran a competition at the fest"],fig:["persona-ws","Explaining composites to participants at the workshop"]},
+ {t:"Webinar: The next-generation rocket propulsion system",o:"Hosted by The Astronautic Institute · 14 Feb 2024",b:["Certificate of participation"],fig:["webinar","Certificate of participation"]},
+ {t:"Volunteer and host, IGT conference",o:"MIT-ADT University, Pune · National Conference on Innovative Global Technology Trends (2023, 2024)",b:["Volunteered at the university's national conference in two years, and hosted on stage","Certificates: 5th edition (Mar 2023) and 6th edition (21–23 Mar 2024)"]}];
+const CONF=[
+ {t:"IC-FAMMT-2026 · IITRAM, Ahmedabad",o:"3rd International Conference on Futuristic Advancements in Materials, Manufacturing and Thermal Sciences · 16–18 Jan 2026",b:["Conference paper listed under Publications"],figs:[]},
+ {t:"ICFAMEAD-2024 · Symbiosis Institute of Technology, Pune",o:"International Conference on Futuristic Advances in Mechatronics Engineering for Aerospace and Defence · 4–5 Oct 2024",b:["Presented two papers, listed under Publications"],figs:[["icfamead","Presenting at ICFAMEAD-2024"],["cert-icfamead-cavity","Certificate: lid-driven cavity paper"],["cert-icfamead-mpd","Certificate: MPD thruster review"]]},
+ {t:"Hydrogen Fuel Technologies and Future Trends",o:"Two-day national workshop · Alliance University, Bengaluru, with IISc Bengaluru and The Combustion Institute (Indian Section) · 19–20 Sep 2025",b:["Attended with two of my major-project teammates"],figs:[["h2ws-group","With two major-project teammates"],["cert-h2ws","Certificate of participation"]]},
+ {t:"CFD for aerospace propulsion and combustion",o:"30-hour training · Spitze Aerospace Pvt Ltd · 23–27 Jul 2024",b:["Computational fluid dynamics applied to aerospace propulsion and combustion"]},
+ {t:"IGT conference certificates",o:"MIT-ADT University · Mar 2023 and Mar 2024",b:["Certificates from the 5th and 6th National Conferences on Innovative Global Technology Trends"],figs:[["cert-igt23","2023: participation"],["cert-igt24","2024: appreciation"]]}];
+const NOTEBOOK=[["overview","Overview"],["problem","1 · Problem"],["model","2 · Model"],["sim","3 · Simulation"],["results","4 · Results"],["interp","5 · Interpretation"]];
+
+/* ============ helpers ============ */
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function chips(arr){const w=el("div","chips");arr.forEach(t=>w.appendChild(el("span","",t)));return w}
+function ulist(arr){const u=el("ul");arr.forEach(x=>u.appendChild(el("li","",x)));return u}
+function slot(pair,ratio){
+  const key=pair[0],label=pair[1],d=el("div","slot");d.style.setProperty("--r",ratio||"16/9");
+  const url=IMAGES[key];
+  if(url&&/^(https:|data:image\/|\/_blob\/|[\w.-]+\.(jpg|jpeg|png)$)/.test(url)){
+    const i=document.createElement("img");i.src=url;i.alt=label;i.loading="lazy";d.classList.add("has");d.appendChild(i);d.appendChild(el("span","cap",label));
+    d.addEventListener("click",ev=>{ev.stopPropagation();lightbox(url,label)});
+  }else{const s=el("span","",label);s.appendChild(el("small","","photo / figure slot · send the file"));d.appendChild(s)}
+  return d;
+}
+function link(href,text,cls){const a=el("a",cls||"",text);if(href.startsWith("https://")){a.href=href;a.target="_blank";a.rel="noopener"}return a}
+const toastEl=document.getElementById("toast");let toastT;
+function toast(m){toastEl.textContent=m;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2800)}
+
+/* ============ overlay ============ */
+const ov=document.getElementById("ov"),ovp=document.getElementById("ovp");
+function openOv(build){
+  ovp.innerHTML="";const x=el("button","ovx","×");x.type="button";x.setAttribute("aria-label","Close");x.addEventListener("click",closeOv);ovp.appendChild(x);
+  build(ovp);ov.classList.add("open");document.body.classList.add("lock");ov.scrollTop=0;
+}
+function closeOv(){ov.classList.remove("open");document.body.classList.remove("lock")}
+ov.addEventListener("click",e=>{if(e.target===ov)closeOv()});
+const lb=document.getElementById("lb");
+function lightbox(url,cap){document.getElementById("lbimg").src=url;document.getElementById("lbimg").alt=cap;document.getElementById("lbcap").textContent=cap;lb.classList.add("open")}
+lb.addEventListener("click",()=>lb.classList.remove("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(lb.classList.contains("open"))lb.classList.remove("open");else closeOv()}});
+
+function gallery(items){
+  const labels=items;
+  const g=el("div","gal"),hold=el("div"),nav=el("div","nav"),prev=el("button","btn sm","← Prev"),next=el("button","btn sm","Next →"),cnt=el("span");
+  prev.type=next.type="button";let i=0;
+  function show(){hold.innerHTML="";hold.appendChild(slot(items[i]));cnt.textContent=(i+1)+" / "+labels.length}
+  prev.addEventListener("click",()=>{i=(i+labels.length-1)%labels.length;show()});
+  next.addEventListener("click",()=>{i=(i+1)%labels.length;show()});
+  nav.append(prev,cnt,next);g.append(hold,nav);show();return g;
+}
+function openRole(r){
+  openOv(p=>{
+    p.appendChild(el("div","eyebrow",r.when));p.appendChild(el("h2","",r.title));p.appendChild(el("div","meta",r.org));
+    const hp=r.hero||[r.id+"-hero",""];if(IMAGES[hp[0]])p.appendChild(slot(hp,r.heroRatio||"21/9"));
+    p.appendChild(el("h3","","What it involved"));p.appendChild(el("p","",r.about));
+    p.appendChild(el("h3","","My responsibilities"));p.appendChild(ulist(r.resp));
+    if(r.tools.length){p.appendChild(el("h3","","Tools and software"));p.appendChild(chips(r.tools))}
+    const gl=(r.gal||[]).filter(g=>IMAGES[g[0]]);
+    if(gl.length){p.appendChild(el("h3","","Gallery: my actual work"));p.appendChild(gallery(gl))}
+    if(r.project){const b=el("button","btn primary","Open the related project →");b.type="button";b.style.marginTop="22px";b.addEventListener("click",()=>openProject(r.project));p.appendChild(b)}
+  });
+}
+function openProject(id){
+  const pr=PROJECTS.find(x=>x.id===id);if(!pr)return;
+  openOv(p=>{
+    p.appendChild(el("div","eyebrow",pr.num+" · "+pr.status));p.appendChild(el("h2","",pr.title));p.appendChild(el("div","meta mono",pr.tags));
+    if(!pr.nb){
+      p.appendChild(el("p","",pr.body));if(pr.slotKey&&IMAGES[pr.slotKey[0]])p.appendChild(slot(pr.slotKey));
+      if(pr.link){const a=link(pr.link[1],pr.link[0]+" ↗");a.style.display="inline-block";a.style.marginTop="14px";p.appendChild(a)}
+      return;
+    }
+    const tabs=el("div","steps"),body=el("div","stepbody");let cur="overview";
+    function render(){
+      body.innerHTML="";
+      tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===cur)));
+      if(cur==="overview"){
+        body.appendChild(el("h3","","What you can explore"));body.appendChild(ulist(pr.explore));
+        if(pr.link){const a=link(pr.link[1],pr.link[0]+" ↗");a.style.display="inline-block";a.style.marginTop="14px";body.appendChild(a)}
+        body.appendChild(el("p","mono","Use the Engineering Notebook tabs to walk through the workflow."));return;
+      }
+      const s=pr.nb[cur];
+      const heads={problem:"What engineering question was I answering?",model:"Modelling approach",sim:"Simulation",results:"Results",interp:"Engineering interpretation"};
+      body.appendChild(el("h3","",heads[cur]));
+      if(s.t)body.appendChild(el("p","",s.t));
+      if(s.b)body.appendChild(ulist(s.b));
+      if(s.s){const arr=Array.isArray(s.s[0])?s.s:[s.s];const w=el("div","figs"+(arr.length>1?" two":""));arr.forEach(x=>w.appendChild(slot(x)));body.appendChild(w)}
+    }
+    NOTEBOOK.forEach(([k,l])=>{const b=el("button","",l);b.type="button";b.dataset.k=k;b.addEventListener("click",()=>{cur=k;render()});tabs.appendChild(b)});
+    p.append(el("h3","","Engineering notebook"),tabs,body);render();
+  });
+}
+
+/* ============ page content ============ */
+document.getElementById("profile").textContent=PROFILE;
+document.getElementById("interests").appendChild(chips(INTERESTS));
+(function(){
+  const m=document.getElementById("metrics");
+  METRICS.forEach(([n,l])=>{const d=el("div","metric");d.appendChild(el("b","",n));d.appendChild(el("span","",l));m.appendChild(d)});
+  const s=document.getElementById("skills");
+  SKILLS.forEach(([h,a])=>{const g=el("div","skillgrp");g.appendChild(el("h4","",h));g.appendChild(chips(a));s.appendChild(g)});
+  const tl=document.getElementById("timeline");
+  ROLES.forEach(r=>{
+    const li=el("li"),b=el("button","tcard");b.type="button";
+    b.appendChild(el("div","when",r.when));b.appendChild(el("div","ttl",r.title));b.appendChild(el("div","org",r.org));b.appendChild(el("div","sub",r.sub));b.appendChild(el("div","go","Click to explore →"));
+    b.addEventListener("click",()=>openRole(r));li.appendChild(b);tl.appendChild(li);
+  });
+  PROJECTS.forEach(pr=>{
+    const b=el("button","pcard"+(pr.big?"":" sm"));b.type="button";
+    b.appendChild(el("div","num",pr.num));b.appendChild(el("div","st",pr.status));
+    if(IMAGES[pr.id+"-cover"])b.appendChild(slot([pr.id+"-cover","Cover image"],"16/10"));
+    b.appendChild(el("h3","",pr.title));b.appendChild(el("div","tags",pr.tags));b.appendChild(el("div","go",pr.big?"Open case study →":"Read more →"));
+    b.addEventListener("click",()=>openProject(pr.id));
+    document.getElementById(pr.big?"pbig":"psmall").appendChild(b);
+  });
+  const sh=document.getElementById("shelf");
+  PUBS.forEach(pb=>{
+    const c=el("div","pub"+(pb.feat?" feat":""));
+    c.appendChild(el("div","yr",pb.yr));c.appendChild(el("span","role",pb.role));
+    if(pb.fig)c.appendChild(slot(pb.fig,"16/10"));
+    c.appendChild(el("h3","",pb.title));c.appendChild(el("div","j",pb.j));
+    const d=el("details"),sm=el("summary","","Details");d.appendChild(sm);d.appendChild(el("p","",pb.auth));if(pb.note)d.appendChild(el("p","",pb.note));c.appendChild(d);
+    if(pb.link){const a=el("div","acts");a.appendChild(link(pb.link,"Read the paper ↗","btn sm"));c.appendChild(a)}
+    sh.appendChild(c);
+  });
+  const bg=document.getElementById("beyondgrid"),l=el("div");
+  BEYOND.forEach(x=>{const it=el("div","box item");it.appendChild(el("b","",x.t));it.appendChild(el("span","",x.o));it.appendChild(ulist(x.b));if(x.fig){const f=el("div");f.style.marginTop="12px";f.appendChild(slot(x.fig,"4/3"));it.appendChild(f)}l.appendChild(it)});
+  const pull=el("div","box item");pull.appendChild(el("b","","What pulls me in"));pull.appendChild(ulist(["How fuel chemistry governs ignition in high-speed engines","Both rocket and air-breathing engines"]));l.appendChild(pull);
+  bg.appendChild(l);
+  const cg=document.getElementById("confgrid");
+  CONF.forEach(x=>{const it=el("div","box item");it.appendChild(el("b","",x.t));it.appendChild(el("span","",x.o));it.appendChild(ulist(x.b));
+    if(x.figs&&x.figs.length){const f=el("div","figs"+(x.figs.length>1?" two":""));x.figs.forEach(g=>f.appendChild(slot(g,g[0].indexOf("cert")===0||g[0]==="icfamead"?"4/3":"3/4")));it.appendChild(f)}
+    cg.appendChild(it)});
+})();
+
+/* ============ results lab ============ */
+(function(){
+  const lab=document.getElementById("lab");
+  function tabs(items,get,set){
+    const w=el("div","tabs");
+    items.forEach(([k,l])=>{const b=el("button","",l);b.type="button";b.dataset.k=k;b.addEventListener("click",()=>{set(k);paint()});w.appendChild(b)});
+    function paint(){w.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===get())))}
+    return {el:w,paint};
+  }
+  /* A. four-fuel ignition explorer */
+  const A=el("div","box");A.appendChild(el("h3","","Four-fuel ignition explorer"));
+  A.appendChild(el("p","d","Pick a fuel and a pressure to see how ignition delay changes with the hydrogen fraction. Five blends per fuel, from 0.55/0.45 to 0.95/0.05 fuel/H₂."));
+  const FUELS=[["ch4","CH₄ + H₂"],["c2h4","C₂H₄ + H₂"],["nh3","NH₃ + H₂"],["jeta","Jet-A + H₂"]];
+  let fu="ch4",pr=1;
+  const tf=tabs(FUELS,()=>fu,k=>{fu=k;drawA()}),tp=tabs([["1","1 atm"],["10","10 atm"]],()=>String(pr),k=>{pr=+k;drawA()});
+  const holdA=el("div");
+  function drawA(){tf.paint();tp.paint();holdA.innerHTML="";const nm=FUELS.find(x=>x[0]===fu)[1];holdA.appendChild(slot(["fuel-"+fu+"-"+pr,nm+": ignition delay against H₂ mole fraction, "+pr+" atm"],"4/3"))}
+  A.append(tf.el,tp.el,holdA);drawA();lab.appendChild(A);
+  /* B. kinetics toolbox */
+  const B=el("div","box");B.appendChild(el("h3","","Kinetics toolbox"));
+  B.appendChild(el("p","d","The analyses behind the study: validation against experiments, ignition delay, flame speed, reaction paths, sensitivity and cross-fuel comparison."));
+  const KT=[["valid","Validation (Chemkin)","Chemkin validation: CH₄ ignition delay (GRI) against Aul et al. (2013) and Koroglu et al. (2015)"],["flame","Flame speed","NH₃ + H₂ laminar flame speed at 300 K, 10 atm"],["path","Reaction paths","Reaction-path analysis of H₂ break-down in NH₃/H₂ (0.55/0.45)"],["sens","Sensitivity","CH₄/H₂ (0.55/0.45) reaction sensitivity at 1200 K, 10 atm"],["cmp","Compare fuels","Final comparison at 10 atm: ignition delay against 1000/T"],["temp","Flame temperature","Adiabatic flame temperature against equivalence ratio, four fuels"],["ch4-10","CH₄ IDT 10 atm","CH₄/H₂ ignition delay at 10 atm against experiments (Burke, Lifshitz, Spadaccini, Alturaifi, Hu)"],["ch4-1","CH₄ IDT 1 atm","CH₄/H₂ ignition delay at 1 atm against experiments (Aul, Jachimowski, Mathieu)"],["c2h4-10","C₂H₄ IDT 10 atm","C₂H₄/H₂ ignition delay at 10 atm against C₂H₄/air data (Mo Yang et al., 2020)"],["c2h4-1","C₂H₄ IDT 1 atm","C₂H₄/H₂ ignition delay at 1 atm against C₂H₄/air data (Mo Yang et al., 2020)"],["lfs-ch4","CH₄ flame speed","CH₄/H₂ laminar flame speed at 1 atm, 300 K against experiments"],["lfs-c2h4","C₂H₄ flame speed","C₂H₄/H₂ laminar flame speed at 1 atm, 300 K against experiments"]];
+  let kt="valid";
+  const tk=tabs(KT.map(x=>[x[0],x[1]]),()=>kt,k=>{kt=k;drawB()}),holdB=el("div");
+  function drawB(){tk.paint();holdB.innerHTML="";const it=KT.find(x=>x[0]===kt);holdB.appendChild(slot(["kin-"+it[0],it[2]],"4/3"))}
+  B.append(tk.el,holdB);drawB();lab.appendChild(B);
+  /* C. scramjet CFD contours: NH3/H2 0.55/0.45 */
+  const C=el("div","box");C.appendChild(el("h3","","Scramjet CFD explorer: NH₃/H₂ 0.55/0.45"));
+  C.appendChild(el("p","d","Fields from the strut-based scramjet combustor simulation with a 55% NH₃ / 45% H₂ blend (ANSYS Fluent). Switch between contours and centreline plots."));
+  const CF=[["temperature","Temperature","Static temperature"],["pressure","Pressure","Pressure"],["mach","Mach","Mach number"],["density","Density","Density"],["h2","H₂","Mass fraction of H₂"],["o2","O₂","Mass fraction of O₂"],["h2o","H₂O","Mass fraction of H₂O"],["oh","OH","Mass fraction of OH"],["hrr","Heat of reaction","Heat of reaction"],["centre","Centreline","Centreline pressure and temperature along the combustor"],["ignition","Ignition point","Centreline temperature with the detected ignition location"],["outlet","Outlet profile","Static temperature profile at the outlet"],["valid","Validation (Fluent)","Fluent validation: wall pressure along the combustor, present CFD against Dharavath et al. (2011) and Waidmann et al. (1995)"]];
+  let cf="temperature";
+  const tc=tabs(CF.map(x=>[x[0],x[1]]),()=>cf,k=>{cf=k;drawC()}),holdC=el("div");
+  function drawC(){tc.paint();holdC.innerHTML="";const it=CF.find(x=>x[0]===cf),plot=["centre","ignition","outlet","valid"].includes(cf);holdC.appendChild(slot(["cfd-"+cf,it[2]+(plot?"":" contour (ANSYS Fluent)")],cf==="valid"?"2551/1378":plot?"4/3":"1260/581"))}
+  C.append(tc.el,holdC);drawC();lab.appendChild(C);
+  /* D. seal FEA comparison slider */
+  const D=el("div","box");D.appendChild(el("h3","","Seal FEA: two analysis cases"));
+  D.appendChild(el("p","d","Drag to compare von-Mises stress on the seal ring for two seal materials, ICSS-301 and 1210-PH (ANSYS). Each image keeps its own colour scale."));
+  const cmp=el("div","cmp");
+  const a=slot(["fea-b","Material 1210-PH"]);a.style.setProperty("--r","auto");
+  const b=slot(["fea-a","Material ICSS-301"]);b.classList.add("top");
+  [a,b].forEach(s=>{s.style.cursor="ew-resize";s.querySelectorAll(".cap").forEach(c=>c.remove())});
+  const line=el("div","line"),inp=document.createElement("input");inp.type="range";inp.min=0;inp.max=100;inp.value=50;inp.setAttribute("aria-label","Comparison position");
+  const l1=el("span","lb","ICSS-301");l1.style.left="8px";const l2=el("span","lb","1210-PH");l2.style.right="8px";
+  inp.addEventListener("input",()=>cmp.style.setProperty("--p",inp.value+"%"));
+  cmp.append(a,b,line,inp,l1,l2);D.appendChild(cmp);lab.appendChild(D);
+})();
+
+/* ============ scroll reveal + nav highlight ============ */
+(function(){
+  const els=document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:0.12});
+    els.forEach(e=>io.observe(e));
+    const links=[...document.querySelectorAll("#nav a")];
+    const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+    document.querySelectorAll("section.sec").forEach(s=>so.observe(s));
+  }else els.forEach(e=>e.classList.add("in"));
+})();
+
+document.getElementById("copymail").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(EMAIL);toast("Email copied")}catch(e){toast(EMAIL)}
+});
+
+/* ============ SCRAMJET HERO: DLR strut-based combustor + quasi-1D thrust model ============ */
+/* Geometry (mm) = standard DLR combustor used in the paper: 50 mm inlet, 60 mm straight section,
+   3 deg diverging upper wall, 300 mm long, 12 deg wedge strut 32 mm long. */
+const W=1000,H=330,SC=2.5,X0=40,YB=250;
+const GM=1.35,RG=287,CP=GM*RG/(GM-1);
+const FUELS={ch4:{n:"CH₄",M:16.04,nO2:2,lhv:50.0e6},c2h4:{n:"C₂H₄",M:28.05,nO2:3,lhv:47.2e6}};
+const H2P={M:2.016,nO2:0.5,lhv:120e6};
+const FLT={M:2.0,T:340,p:1e5,hin:0.05};
+const TAN3=Math.tan(3*Math.PI/180),TAN6=Math.tan(6*Math.PI/180);
+function hmm(x){return x<=60?50:50+(x-60)*TAN3}
+function strutT(x){return (x<28||x>60)?0:(x-28)/32*64*TAN6}
+/* Combustion efficiency: anchored to the two peak values reported in the paper (CH4 up to 58%, C2H4 above 75%).
+   Replace with the paper's efficiency-vs-H2 table when available. */
+function etaOf(f,x){return f==="ch4"?Math.min(0.58,0.58*Math.pow(Math.max(x,0)/0.45,0.8)):0.78}
+function blendOf(f,x){const F=FUELS[f],Mb=x*H2P.M+(1-x)*F.M;return{Mb,lhv:(x*H2P.M*H2P.lhv+(1-x)*F.M*F.lhv)/Mb,fst:Mb/((x*H2P.nO2+(1-x)*F.nO2)*138.2)}}
+function solveModel(f,x,phi,burn){
+  const bl=blendOf(f,x),et=burn?etaOf(f,x):0,g=(GM-1)/2;
+  const T0in=FLT.T*(1+g*FLT.M*FLT.M),p0in=FLT.p*Math.pow(1+g*FLT.M*FLT.M,GM/(GM-1));
+  const rho=FLT.p/(RG*FLT.T),uinf=FLT.M*Math.sqrt(GM*RG*FLT.T),ma=rho*uinf*FLT.hin;
+  const mf=phi*bl.fst*ma,qb=Math.min(phi,1)*bl.fst*et*bl.lhv,dT0=qb/CP;
+  const Lb=45*0.8/Math.max(et,0.2),xig=62+30*(1-Math.min(1,et/0.8));
+  const beta=x=>x<=xig?0:(1-Math.exp(-(x-xig)/Lb)),bN=beta(300);
+  function run(k){
+    const N=600,dx=0.5;let M2=FLT.M*FLT.M,T0=T0in,p0=p0in,minM2=M2;const out=[];
+    for(let i=0;i<=N;i++){
+      const xm=i*dx;
+      if(i>0){
+        const A0=hmm(xm-dx)-strutT(xm-dx),A1=hmm(xm)-strutT(xm),dlnA=Math.log(A1/A0);
+        const T0n=T0in+k*dT0*(bN>0?beta(xm)/bN:0),dlnT0=Math.log(T0n/T0),den=1-M2;
+        const dM2=M2*((-2*(1+g*M2)/den)*dlnA+((1+GM*M2)*(1+g*M2)/den)*dlnT0);
+        if(!(M2+dM2>1.06))return{out,minM2:1.0};
+        M2+=dM2;T0=T0n;if(Math.abs(xm-60)<dx/2)p0*=0.94;
+      }
+      minM2=Math.min(minM2,M2);
+      const t=1+g*M2,T=T0/t,p=p0/Math.pow(t,GM/(GM-1));
+      out.push({x:xm,M:Math.sqrt(M2),T,p,u:Math.sqrt(M2*GM*RG*T)});
+    }
+    return{out,minM2};
+  }
+  let k=1,choked=false,r=run(1);
+  if(r.minM2<1.06){choked=true;let lo=0,hi=1;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(run(mid).minM2<1.06)hi=mid;else lo=mid}k=lo;r=run(k)}
+  const e=r.out[r.out.length-1],Ae=hmm(300)*1e-3,uf=Math.sqrt(1.3*(8314/bl.Mb)*250);
+  const F=(ma+mf)*e.u+(e.p-FLT.p)*Ae-(ma*uinf+mf*uf);
+  return{F,Isp:et>0&&mf>0?F/(mf*9.81):0,Me:e.M,eta:et,k,choked,xig,Lb,sol:r.out,mf,ma,uinf,etaEff:et*k};
+}
+
+/* ---------- canvas ---------- */
+const wrap=document.getElementById("wrap"),cv=document.getElementById("c"),ctx=cv.getContext("2d"),tip=document.getElementById("tip");
+let scale=1,dpr=1,cw=1000;
+function resize(){const r=wrap.getBoundingClientRect();cw=r.width||1000;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(cw*dpr);cv.height=Math.round(cw*H/W*dpr);cv.style.height=(cw*H/W)+"px";scale=cw/W}
+resize();
+if(window.ResizeObserver)new ResizeObserver(resize).observe(wrap);else window.addEventListener("resize",resize);
+const PX=mm=>X0+SC*mm,PY=mm=>YB-SC*mm;
+
+/* colour map like the Fluent contours: dark red -> red -> orange -> yellow -> pale yellow */
+const STOPS=[[300,[40,0,0]],[500,[110,0,0]],[800,[190,12,8]],[1100,[226,24,8]],[1400,[245,110,10]],[1700,[255,205,30]],[2000,[255,250,190]]];
+const LUT=new Uint8Array(256*3);
+for(let i=0;i<256;i++){const T=300+i*(1750/255);let a=STOPS[0],b=STOPS[STOPS.length-1];for(let j=0;j<STOPS.length-1;j++)if(T>=STOPS[j][0]&&T<=STOPS[j+1][0]){a=STOPS[j];b=STOPS[j+1];break}
+  const t=Math.max(0,Math.min(1,(T-a[0])/(b[0]-a[0])));for(let c=0;c<3;c++)LUT[i*3+c]=a[1][c]+(b[1][c]-a[1][c])*t}
+const lutIdx=T=>Math.max(0,Math.min(255,Math.round((T-300)/1750*255)));
+
+/* controls */
+let fuel="ch4",xH2=0.25,phi=0.10,burn=true,S=null,fade=0;
+const sH=document.getElementById("sh2"),sP=document.getElementById("sphi"),vH=document.getElementById("vh2"),vP=document.getElementById("vphi");
+function recompute(){S=solveModel(fuel,xH2,phi,burn);vH.textContent="H₂ in the fuel · "+Math.round(xH2*100)+"% (by mole)";vP.textContent="Fuel–air ratio · φ = "+phi.toFixed(2)}
+sH.addEventListener("input",()=>{xH2=parseFloat(sH.value)/100;recompute()});
+sP.addEventListener("input",()=>{phi=parseFloat(sP.value);recompute()});
+document.querySelectorAll("[data-fuel]").forEach(b=>b.addEventListener("click",()=>{fuel=b.dataset.fuel;document.querySelectorAll("[data-fuel]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));recompute()}));
+document.querySelectorAll("[data-burn]").forEach(b=>b.addEventListener("click",()=>{burn=b.dataset.burn==="on";document.querySelectorAll("[data-burn]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));recompute()}));
+recompute();
+
+/* temperature at (x mm, y mm) from the model */
+const YC=25;
+function tBase(x){const i=Math.max(0,Math.min(S.sol.length-1,Math.round(x*2)));return S.sol[i].T}
+function tAt(x,y,t){
+  let T=tBase(x);
+  if(S.eta>0&&x>S.xig){
+    const b=1-Math.exp(-(x-S.xig)/S.Lb),w=1.4+0.075*Math.max(0,x-60),d=(y-YC)/w;
+    const Tpk=1100+900*Math.min(1,S.etaEff/0.75);
+    const fl=1+0.05*Math.sin(0.35*x-7*t+y*0.4);
+    T+=(Tpk-T)*Math.pow(b,0.6)*fade*Math.exp(-d*d)*fl;
+  }
+  return T;
+}
+/* offscreen field */
+const NX=180,NY=42,YMAX=63,off=document.createElement("canvas");off.width=NX;off.height=NY;const octx=off.getContext("2d"),img=octx.createImageData(NX,NY);
+function drawField(t){
+  for(let j=0;j<NY;j++){const y=(NY-j-0.5)/NY*YMAX;for(let i=0;i<NX;i++){const x=(i+0.5)/NX*300,T=tAt(x,y,t),k=lutIdx(T)*3,o=(j*NX+i)*4;img.data[o]=LUT[k];img.data[o+1]=LUT[k+1];img.data[o+2]=LUT[k+2];img.data[o+3]=255}}
+  octx.putImageData(img,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(off,PX(0),PY(YMAX),SC*300,SC*YMAX);
+}
+function ductPath(){ctx.beginPath();ctx.moveTo(PX(0),PY(0));ctx.lineTo(PX(300),PY(0));for(let x=300;x>=0;x-=10)ctx.lineTo(PX(x),PY(hmm(x)));ctx.lineTo(PX(0),PY(50));ctx.closePath()}
+
+/* particles */
+const PT=[];let spawnA=0,spawnF=0,T=0,last=performance.now(),visible=true,hoverPart=null,thrD=0;
+function gauss(){return Math.random()+Math.random()+Math.random()-1.5}
+if("IntersectionObserver" in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(cv);
+function stepParticles(dt){
+  spawnA+=dt*55;while(spawnA>1&&PT.length<650){spawnA--;PT.push({k:"a",x:0,f:0.04+Math.random()*0.92})}
+  spawnF+=dt*(10+90*phi/0.3);while(spawnF>1&&PT.length<650){spawnF--;PT.push({k:"f",x:61,y:YC+gauss()*2.2,r:gauss()*1.1})}
+  for(let i=PT.length-1;i>=0;i--){
+    const p=PT[i],u=S.sol[Math.max(0,Math.min(S.sol.length-1,Math.round(p.x*2)))].u;
+    p.x+=dt*105*u/S.uinf;
+    if(p.k==="a"){let y=p.f*hmm(p.x);const st=strutT(p.x);if(st>0&&Math.abs(y-YC)<st/2+0.8)y=y<YC?YC-st/2-0.8:YC+st/2+0.8;p.y=y}
+    else{const w=1.4+0.075*Math.max(0,p.x-60);p.y=YC+p.r*w*1.2;if(p.y>hmm(p.x)-0.5)p.y=hmm(p.x)-0.5}
+    if(p.x>300)PT.splice(i,1);
+  }
+}
+function drawParticles(t){
+  for(const p of PT){
+    const Tq=tAt(p.x,p.y,t),hot=Tq>900;
+    ctx.beginPath();ctx.arc(PX(p.x),PY(p.y),p.k==="f"?2:1.5,0,6.283);
+    if(p.k==="f")ctx.fillStyle=hot?"rgba(255,235,160,.95)":"rgba(255,170,60,.95)";
+    else ctx.fillStyle=hot?"rgba(255,220,140,.55)":"rgba(120,215,255,.55)";
+    ctx.fill();
+  }
+}
+/* oblique shocks from the strut tip, reflecting between the walls (schematic) */
+function drawShocks(){
+  ctx.save();ductPath();ctx.clip();ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  for(const sg of [1,-1]){let x=28,y=YC,dir=sg;ctx.beginPath();ctx.moveTo(PX(x),PY(y));
+    for(let n=0;n<4;n++){const ang=(35-3*n)*Math.PI/180,dx=1;let guard=0;while(guard++<2000){x+=dx;y+=dir*Math.tan(ang)*dx;const top=hmm(x);if(y>=top||y<=0||x>=300)break}
+      ctx.lineTo(PX(x),PY(Math.max(0,Math.min(hmm(x),y))));dir=-dir;if(x>=300)break}
+    ctx.stroke()}
+  ctx.setLineDash([]);ctx.restore();
+}
+function label(txt,x,y,al){ctx.fillStyle="#7d8aa0";ctx.font='400 11px "IBM Plex Mono",monospace';ctx.textAlign=al||"center";ctx.fillText(txt,x,y)}
+function dim(x1,x2,y,txt){ctx.strokeStyle="#5d6a80";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.moveTo(x1,y-4);ctx.lineTo(x1,y+4);ctx.moveTo(x2,y-4);ctx.lineTo(x2,y+4);ctx.stroke();label(txt,(x1+x2)/2,y+14)}
+const PARTS=[
+  {id:"inlet",name:"Inlet",x0:0,x1:28,desc:"Air enters at Mach 2. A scramjet has no spinning turbine: the speed does the compressing.",go:"Skills",act:()=>document.getElementById("about").scrollIntoView()},
+  {id:"strut",name:"Strut and injector",x0:28,x1:64,desc:"A 12° wedge strut, 32 mm long. Fuel is injected sonic from its base, into the wake.",go:"Experience",act:()=>document.getElementById("experience").scrollIntoView()},
+  {id:"comb",name:"Combustor",x0:64,x1:270,desc:"Fuel and air mix and burn along the 3° diverging duct. This is where my research lives.",go:"Scramjet fuel-blend project",act:()=>openProject("fuel")},
+  {id:"exit",name:"Exit",x0:270,x1:340,desc:"The hot gas leaves faster and at higher pressure than it came in. The difference is thrust.",go:"Leadership & rocketry",act:()=>document.getElementById("beyond").scrollIntoView()}
+];
+const statusEl=document.getElementById("status"),effEl=document.getElementById("eff"),effBar=document.getElementById("effbar"),thrEl=document.getElementById("thr"),thrBar=document.getElementById("thrbar"),ispEl=document.getElementById("isp");
+let readT=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(0.05,(now-last)/1000);last=now;if(!visible)return;
+  T+=dt;fade+=((burn&&S.eta>0?1:0)-fade)*Math.min(1,dt*1.6);
+  thrD+=(S.F-thrD)*Math.min(1,dt*2.5);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#0a0e15";ctx.fillRect(0,0,W,H);
+  ctx.save();ductPath();ctx.clip();drawField(T);ctx.restore();
+  drawShocks();stepParticles(dt);ctx.save();ductPath();ctx.clip();drawParticles(T);ctx.restore();
+  /* walls */
+  ctx.strokeStyle="#e6ecf7";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(PX(0),PY(50));for(let x=0;x<=300;x+=10)ctx.lineTo(PX(x),PY(hmm(x)));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(PX(0),PY(0));ctx.lineTo(PX(300),PY(0));ctx.stroke();
+  /* strut */
+  ctx.fillStyle="#dfe6f2";ctx.beginPath();ctx.moveTo(PX(28),PY(YC));ctx.lineTo(PX(60),PY(YC+32*TAN6));ctx.lineTo(PX(60),PY(YC-32*TAN6));ctx.closePath();ctx.fill();
+  /* exhaust glow */
+  if(fade>0.05){const g=ctx.createRadialGradient(PX(300),PY(hmm(300)/2),4,PX(300),PY(hmm(300)/2),120);g.addColorStop(0,"rgba(255,170,60,"+(0.35*fade)+")");g.addColorStop(1,"rgba(255,120,30,0)");ctx.fillStyle=g;ctx.fillRect(PX(300),PY(hmm(300)/2)-120,170,240)}
+  /* dimensions */
+  dim(PX(0),PX(300),PY(0)+26,"300 mm");
+  ctx.save();ctx.translate(PX(0)-10,PY(25));ctx.rotate(-Math.PI/2);label("50 mm",0,0);ctx.restore();
+  dim(PX(0),PX(60),PY(50)-18,"60");dim(PX(28),PX(60),PY(YC+14),"32");
+  label("12°",PX(22),PY(YC)+4,"right");label("3°",PX(150),PY(hmm(150))-8);
+  /* thrust arrow */
+  const ay=PY(hmm(300)/2),ax=PX(300)+22,pos=thrD>=0,L=Math.min(150,6+Math.abs(thrD)/10000*150);
+  ctx.strokeStyle=pos?"rgba(255,226,140,.95)":"rgba(255,110,110,.95)";ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+L,ay);ctx.stroke();ctx.beginPath();ctx.moveTo(ax+L+18,ay);ctx.lineTo(ax+L,ay-12);ctx.lineTo(ax+L,ay+12);ctx.closePath();ctx.fill();ctx.lineCap="butt";
+  ctx.font='500 12px "IBM Plex Mono",monospace';ctx.textAlign="left";ctx.fillText(pos?"THRUST":"DRAG",ax-2,ay-22);
+  /* hover highlight */
+  if(hoverPart){ctx.strokeStyle="rgba(76,201,240,.9)";ctx.lineWidth=2;ctx.setLineDash([6,4]);const p=hoverPart;ctx.strokeRect(PX(p.x0),PY(hmm(Math.min(p.x1,300))+6),SC*(p.x1-p.x0),SC*(hmm(Math.min(p.x1,300))+6));ctx.setLineDash([])}
+  readT+=dt;
+  if(readT>0.1){readT=0;
+    const e=Math.round(S.etaEff*100);effEl.textContent=e+"%";effBar.style.width=Math.min(100,e)+"%";
+    const kN=thrD/1000;thrEl.textContent=(kN>=0?"+":"")+kN.toFixed(1)+" kN/m";thrBar.style.width=Math.max(0,Math.min(100,kN/10*100))+"%";
+    ispEl.textContent=S.Isp>0?Math.round(S.Isp)+" s":"–";
+    let msg,cls="off";
+    if(!burn)msg="<b>No ignition.</b> Fuel is injected but not burned: the duct only has drag.";
+    else if(S.eta<0.03)msg="<b>Flame out.</b> In this model "+FUELS[fuel].n+" without H₂ does not ignite; raise the H₂ fraction.";
+    else if(S.choked){cls="warn";msg="<b>Thermal choke.</b> More heat than the duct can take. Heat is capped here; a real engine would unstart. Lower φ."}
+    else{cls="ok";msg="<b>Burning.</b> Ignition about "+Math.round(S.xig-60)+" mm behind the strut; exit Mach "+S.Me.toFixed(2)+"."}
+    statusEl.className="tile "+cls;statusEl.innerHTML=msg;
+  }
+}
+requestAnimationFrame(frame);
+function pick(e){
+  const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H,mm=(lx-X0)/SC,ymm=(YB-ly)/SC;
+  let found=null;
+  for(const p of PARTS){if(mm>=p.x0&&mm<p.x1&&ymm>-6&&ymm<hmm(Math.min(mm,300))+8){found=p;break}}
+  hoverPart=found;
+  if(found){tip.innerHTML="";const b=document.createElement("b");b.textContent=found.name;tip.appendChild(b);tip.appendChild(document.createTextNode(found.desc));
+    if(found.go){const i=document.createElement("i");i.textContent="Tap to open: "+found.go;tip.appendChild(i)}
+    const wr=wrap.getBoundingClientRect();let left=e.clientX-wr.left+14,top=e.clientY-wr.top-8;if(left+240>wr.width)left=e.clientX-wr.left-244;if(left<0)left=0;tip.style.left=left+"px";tip.style.top=Math.max(0,top)+"px";tip.style.opacity=1}
+  else tip.style.opacity=0;
+  return found;
+}
+cv.addEventListener("pointermove",pick);
+cv.addEventListener("pointerleave",()=>{hoverPart=null;tip.style.opacity=0});
+cv.addEventListener("click",e=>{const p=pick(e);if(p&&p.act)p.act()});
+
+</script>
+</body>
+</html>
